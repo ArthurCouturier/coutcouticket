@@ -1,13 +1,11 @@
 <!-- GÉNÉRÉ par coutcouticket — ne pas éditer. Régénérer : coutcouticket board -->
 # Tableau des tickets — coutcouticket
 
-**13 ouvert(s)** sur 27 · 1 en cours · 2 en revue · 0 bloqué · 10 à faire · 14 terminé · 0 annulé
+**12 ouvert(s)** sur 27 · 0 en cours · 2 en revue · 0 bloqué · 10 à faire · 15 terminé · 0 annulé
 
-## En cours (1)
+## En cours (0)
 
-| ID | Titre | Type | Prio | Projets | Bloqué par | MAJ |
-|----|-------|------|------|---------|------------|-----|
-| [0027](../tickets/0027-rendre-l-installation-windows-faisable-par-claude/ticket.md) | Rendre l'installation Windows faisable par Claude Code depuis le README | ci | p1 | core, plugin | — | 2026-12-03 |
+_Aucun ticket._
 
 ## En revue (2)
 
@@ -35,10 +33,11 @@ _Aucun ticket._
 | [0021](../tickets/0021-a-valider-commande-self-update/ticket.md) | À valider : commande self-update | feat | p3 | core | — | 2026-09-17 |
 | [0022](../tickets/0022-a-valider-lister-les-tickets-prets-a-demarrer/ticket.md) | À valider : lister les tickets prêts à démarrer | feat | p3 | core, mcp | — | 2026-09-17 |
 
-## Terminé (14)
+## Terminé (15)
 
 | ID | Titre | Type | Prio | Projets | MAJ |
 |----|-------|------|------|---------|-----|
+| [0027](../tickets/0027-rendre-l-installation-windows-faisable-par-claude/ticket.md) | Rendre l'installation Windows faisable par Claude Code depuis le README | ci | p1 | core, plugin | 2026-12-03 |
 | [0026](../tickets/0026-panneau-web-de-visualisation-des-tickets/ticket.md) | Panneau web de visualisation des tickets | feat | p2 | daemon, core | 2026-09-17 |
 | [0025](../tickets/0025-demon-sous-windows/ticket.md) | Démon sous Windows | feat | p2 | daemon, core | 2026-09-17 |
 | [0024](../tickets/0024-passer-les-actions-artifact-de-la-release-a-node/ticket.md) | Passer les actions artifact de la release à Node 24 | ci | p3 | core | 2026-09-17 |
@@ -62,7 +61,7 @@ _Aucun ticket._
 
 | Projet | En cours | En revue | Bloqué | À faire | Terminé | Annulé |
 |--------|---|---|---|---|---|---|
-| core | 1 | 1 | 0 | 8 | 12 | 0 |
+| core | 0 | 1 | 0 | 8 | 13 | 0 |
 | daemon | 0 | 1 | 0 | 3 | 5 | 0 |
 | mcp | 0 | 0 | 0 | 3 | 3 | 0 |
-| plugin | 1 | 0 | 0 | 2 | 3 | 0 |
+| plugin | 0 | 0 | 0 | 2 | 4 | 0 |

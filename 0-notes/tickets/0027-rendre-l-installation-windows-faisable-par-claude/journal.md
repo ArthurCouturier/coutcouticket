@@ -21,3 +21,19 @@ Fait :
 Vérifié en local (macOS) : `cargo clippy --all-targets --locked -- -D warnings` sans avertissement, `cargo test --locked` 50 + 14 OK, `claude plugin validate --strict plugin` OK, YAML de la CI valide. Pas de machine Windows ici : l'étape CI et le test du hook sous Git Bash restent à voir passer sur windows-latest.
 
 **Prochaine étape :** Avec l'accord de l'utilisateur : commiter sur la branche, pousser, ouvrir la PR et vérifier la CI Windows (test hook_de_session_du_plugin, étape « installation par Claude Code »). Ensuite fusionner, taguer v0.3.0 et vérifier les archives de la release.
+
+## 2026-12-03 16:15 — avancement
+
+Résumé final. Fusionné dans main (74d1f57, PR #3) et publié en v0.3.0.
+
+Preuves par critère :
+1. README, section « Windows : installation par Claude Code » (7 étapes) : outil Bash = Git Bash vérifié par `uname -s`, install.ps1 appelé par `powershell -NoProfile -Command`, binaire appelé par `~/AppData/Local/Programs/coutcouticket/coutcouticket.exe` jusqu'au redémarrage, plugin par `claude plugin marketplace add` et `claude plugin install`, sortie attendue à chaque étape, redémarrage depuis un nouveau terminal. La CI Windows (run 47130596286) a rejoué les étapes 2 et 3 depuis Git Bash : « Installé : coutcouticket 0.3.0 (C:\Users\runneradmin\AppData\Local\Programs\coutcouticket\coutcouticket.exe) », `daemon status` → « coutcouticket 0.3.0 ok », puis `daemon uninstall`. Texte attendu du README aligné sur cette sortie (eea8ad4).
+2. Doc hooks de Claude Code : Git Bash sous Windows, PowerShell seulement sans Git Bash (D1). `hook_de_session_du_plugin` passe sur windows-latest avec le bash.exe de Git for Windows (même run), et en local avec sh.
+3. Release v0.3.0 (run 47133462300 : 4 jobs OK) : releases/latest redirige vers v0.3.0. Archives macOS arm64/x86_64 et Windows x64 avec leurs .sha256 et SHA256SUMS. Sommes vérifiées après téléchargement ; le binaire arm64 affiche « coutcouticket 0.3.0 » et a la sous-commande `ui` ; le zip contient coutcouticket.exe et le README. Le README de main sur GitHub contient la section.
+4. En local : clippy -D warnings sans avertissement, cargo test 50 + 14 OK. CI de la PR verte sur macos-15 et windows-latest pour les deux derniers commits.
+
+**Prochaine étape :** Aucune
+
+## 2026-12-03 16:17 — statut : in-progress → done
+
+Le README contient une procédure d'installation sous Windows que Claude Code déroule seul. La CI Windows la rejoue depuis Git Bash, et un test couvre le hook de session sous Git Bash. La version 0.3.0 est publiée (avec ui et l'archive Windows).

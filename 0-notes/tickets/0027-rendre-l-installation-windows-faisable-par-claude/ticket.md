@@ -2,7 +2,7 @@
 id: "0027"
 title: "Rendre l'installation Windows faisable par Claude Code depuis le README"
 type: ci
-status: in-progress
+status: done
 priority: p1
 projects: [core, plugin]
 created: 2026-12-03
@@ -21,10 +21,10 @@ Objectif : une procédure d'installation que Claude Code peut dérouler seul sou
 
 ## Critères d'acceptation
 
-- [ ] Le README contient une procédure d'installation sous Windows destinée à Claude Code : commandes exécutables depuis son outil Bash (Git Bash), sans dépendre d'un PATH rechargé, plugin installé par la CLI `claude plugin`, vérification de chaque étape et redémarrage de Claude Code indiqués
-- [ ] Le hook SessionStart du plugin fonctionne avec le shell que Claude Code utilise pour les hooks sous Windows (vérifié dans la documentation de Claude Code)
-- [ ] La release la plus récente contient toutes les commandes documentées dans le README (dont `coutcouticket ui`) et son archive Windows
-- [ ] `cargo test` et `cargo clippy --all-targets -- -D warnings` passent ; la CI passe sur macOS et Windows
+- [x] Le README contient une procédure d'installation sous Windows destinée à Claude Code : commandes exécutables depuis son outil Bash (Git Bash), sans dépendre d'un PATH rechargé, plugin installé par la CLI `claude plugin`, vérification de chaque étape et redémarrage de Claude Code indiqués
+- [x] Le hook SessionStart du plugin fonctionne avec le shell que Claude Code utilise pour les hooks sous Windows (vérifié dans la documentation de Claude Code)
+- [x] La release la plus récente contient toutes les commandes documentées dans le README (dont `coutcouticket ui`) et son archive Windows
+- [x] `cargo test` et `cargo clippy --all-targets -- -D warnings` passent ; la CI passe sur macOS et Windows
 
 ## Notes
 
