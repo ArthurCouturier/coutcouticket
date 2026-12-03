@@ -124,7 +124,7 @@ seul. Lui demander :
    ~/AppData/Local/Programs/coutcouticket/coutcouticket.exe --version
    ```
 
-   Attendu : « Installé : X.Y.Z (C:\Users\…\coutcouticket.exe) », puis
+   Attendu : « Installé : coutcouticket X.Y.Z (C:\Users\…\coutcouticket.exe) », puis
    « coutcouticket X.Y.Z ».
 
 3. **Démon** (tâche planifiée qui démarre à l'ouverture de session, sans fenêtre) :
