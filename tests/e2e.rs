@@ -388,6 +388,72 @@ fn hooks_hors_du_path() {
     assert_eq!(fs::read_to_string(&pre_commit).unwrap(), tiers);
 }
 
+/// Shell des hooks de Claude Code : `sh` sous Unix ; sous Windows, Git Bash, que Claude Code
+/// trouve à partir de git (`<racine de Git>\bin\bash.exe`), jamais le `bash` de WSL.
+fn claude_hook_shell() -> PathBuf {
+    if cfg!(windows) {
+        let out = Command::new("git").arg("--exec-path").output().unwrap();
+        // <racine>/mingw64/libexec/git-core
+        let exec_path = PathBuf::from(stdout(&out).trim());
+        let root = exec_path.ancestors().nth(3).unwrap().to_path_buf();
+        let bash = root.join("bin").join("bash.exe");
+        assert!(bash.exists(), "Git Bash introuvable : {}", bash.display());
+        bash
+    } else {
+        PathBuf::from("sh")
+    }
+}
+
+/// La commande du hook SessionStart du plugin, telle qu'écrite dans `plugin/hooks/hooks.json`,
+/// exécutée par le shell de Claude Code : contexte du projet si le binaire est dans le PATH,
+/// rien (et code 0) sinon.
+#[test]
+fn hook_de_session_du_plugin() {
+    let hooks: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("plugin/hooks/hooks.json")).unwrap())
+            .unwrap();
+    let command = hooks["hooks"]["SessionStart"][0]["hooks"][0]["command"].as_str().unwrap().to_string();
+
+    let env = Env::new();
+    env.ok(&["init", "--no-register"]);
+    env.ok(&["new", "-t", "Tester le hook de session", "-k", "feat"]);
+    let input = serde_json::json!({ "hook_event_name": "SessionStart", "source": "startup", "cwd": env.repo }).to_string();
+    let run = |path: &str| {
+        let mut child = env
+            .cmd(claude_hook_shell().to_str().unwrap())
+            .env("PATH", path)
+            .args(["-c", &command])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
+        child.wait_with_output().unwrap()
+    };
+
+    // --- binaire dans le PATH : contexte de session en JSON
+    let out = run(&env.path_var);
+    assert!(out.status.success(), "hook en échec :\n{}\n{}", stdout(&out), stderr(&out));
+    let json: serde_json::Value = serde_json::from_str(stdout(&out).trim()).unwrap_or_else(|e| panic!("{e} : {}", stdout(&out)));
+    assert_eq!(json["hookSpecificOutput"]["hookEventName"], "SessionStart");
+    let context = json["hookSpecificOutput"]["additionalContext"].as_str().unwrap();
+    assert!(context.contains("[coutcouticket] Projet"), "{context}");
+    assert!(context.contains("1 à faire"), "{context}");
+
+    // --- binaire absent du PATH (plugin installé sans le binaire) : silencieux, code 0
+    let without_bin = std::env::join_paths(
+        std::env::split_paths(&env.path_var)
+            .filter(|d| !d.join("coutcouticket").exists() && !d.join("coutcouticket.exe").exists()),
+    )
+    .unwrap()
+    .into_string()
+    .unwrap();
+    let out = run(&without_bin);
+    assert!(out.status.success(), "hook en échec sans binaire :\n{}", stderr(&out));
+    assert!(stdout(&out).trim().is_empty(), "sortie inattendue : {}", stdout(&out));
+}
+
 // ---------------------------------------------------------------------------
 // Vue de tous les projets
 // ---------------------------------------------------------------------------
