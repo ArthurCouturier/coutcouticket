@@ -33,6 +33,9 @@ Principes :
 
 Prérequis : macOS (Apple Silicon ou Intel) ou Windows 10/11 x64, git, Claude Code.
 
+Sous Windows, Claude Code peut tout installer lui-même : voir
+[Windows : installation par Claude Code](#windows--installation-par-claude-code).
+
 ### macOS
 
 Binaire publié (sans toolchain Rust) :
@@ -40,7 +43,7 @@ Binaire publié (sans toolchain Rust) :
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ArthurCouturier/coutcouticket/main/install.sh | sh
 coutcouticket daemon install        # LaunchAgent : démarre au login, relancé s'il tombe
-coutcouticket daemon status         # → « coutcouticket 0.2.0 ok »
+coutcouticket daemon status         # → « coutcouticket 0.3.0 ok »
 coutcouticket setup-claude --apply  # enregistre le MCP du démon dans Claude Code (portée utilisateur)
 ```
 
@@ -58,7 +61,7 @@ avec le `sh` qu'il fournit). Aucun droit administrateur n'est nécessaire. Dans 
 ```powershell
 irm https://raw.githubusercontent.com/ArthurCouturier/coutcouticket/main/install.ps1 | iex
 coutcouticket daemon install        # tâche planifiée : démarre à l'ouverture de session, sans fenêtre
-coutcouticket daemon status         # → « coutcouticket 0.2.0 ok »
+coutcouticket daemon status         # → « coutcouticket 0.3.0 ok »
 coutcouticket setup-claude --apply  # enregistre le MCP du démon dans Claude Code (portée utilisateur)
 ```
 
@@ -77,6 +80,105 @@ Installation manuelle : télécharger le `.zip` et son `.sha256` depuis la page
 session de l'utilisateur courant, relance en cas d'échec) et la démarre ; `daemon uninstall`
 l'arrête et la retire. Configuration dans `%APPDATA%\coutcouticket`, journal dans
 `%LOCALAPPDATA%\coutcouticket\daemon.log`.
+
+### Windows : installation par Claude Code
+
+Procédure complète (binaire, démon, MCP, plugin, premier projet) que Claude Code déroule
+seul. Lui demander :
+
+> Installe coutcouticket en suivant la section « Windows : installation par Claude Code »
+> du README de https://github.com/ArthurCouturier/coutcouticket
+
+**Pour Claude Code, avant de commencer :**
+
+- Les commandes sont écrites pour ton outil **Bash**, qui sous Windows est Git Bash.
+  Lance-les telles quelles, une par appel : les variables ne sont pas conservées d'un
+  appel à l'autre.
+- `install.ps1` ajoute le dossier du binaire au `PATH` de l'utilisateur, mais ni ta
+  session ni le terminal qui t'a lancé ne voient ce changement avant l'étape 6. D'ici
+  là, appelle le binaire par son chemin complet :
+  `~/AppData/Local/Programs/coutcouticket/coutcouticket.exe` (ou celui qu'affiche la
+  ligne « Installé : … » de l'étape 2, s'il diffère).
+- Les étapes 2 à 5 téléchargent un binaire, créent une tâche planifiée et modifient la
+  configuration de Claude Code. Si une permission t'est refusée, ne contourne pas :
+  donne la commande exacte à l'utilisateur, qui la lance lui-même dans Claude Code en
+  la préfixant par `!`.
+- Une étape échoue : arrête-toi et montre le message à l'utilisateur. Les messages de
+  coutcouticket indiquent la correction à appliquer.
+- Aucun droit administrateur n'est nécessaire.
+
+1. **Prérequis.** `git --version` doit répondre, et ton outil Bash doit être Git Bash
+   (`uname -s` affiche `MINGW64_NT-…`). Git for Windows fournit git, le shell de tes
+   commandes et de tes hooks, et le `sh` des hooks git de coutcouticket.
+   - git absent : demande à l'utilisateur de l'installer
+     (`winget install --id Git.Git -e --source winget`, ou
+     https://git-scm.com/download/win), puis de redémarrer Claude Code.
+   - git présent mais pas d'outil Bash (seulement PowerShell) : Claude Code ne trouve pas
+     Git Bash. Ajoute `"env": { "CLAUDE_CODE_GIT_BASH_PATH": "C:\\Program Files\\Git\\bin\\bash.exe" }`
+     (chemin à adapter) dans `~/.claude/settings.json`, puis fais redémarrer Claude Code.
+
+2. **Binaire.**
+
+   ```bash
+   powershell -NoProfile -Command "irm https://raw.githubusercontent.com/ArthurCouturier/coutcouticket/main/install.ps1 | iex"
+   ~/AppData/Local/Programs/coutcouticket/coutcouticket.exe --version
+   ```
+
+   Attendu : « Installé : X.Y.Z (C:\Users\…\coutcouticket.exe) », puis
+   « coutcouticket X.Y.Z ».
+
+3. **Démon** (tâche planifiée qui démarre à l'ouverture de session, sans fenêtre) :
+
+   ```bash
+   ~/AppData/Local/Programs/coutcouticket/coutcouticket.exe daemon install
+   ~/AppData/Local/Programs/coutcouticket/coutcouticket.exe daemon status
+   ```
+
+   Attendu : « coutcouticket X.Y.Z ok ».
+
+4. **Serveur MCP dans Claude Code** (portée utilisateur, relançable sans danger) :
+
+   ```bash
+   ~/AppData/Local/Programs/coutcouticket/coutcouticket.exe setup-claude --apply
+   claude mcp get coutcouticket
+   ```
+
+   Attendu : `Type: http` et `URL: http://127.0.0.1:<port>/mcp`.
+
+5. **Plugin** (skill `ticket`, subagent `relecteur-cloture`, hook de démarrage de session) :
+
+   ```bash
+   claude plugin marketplace add ArthurCouturier/coutcouticket
+   claude plugin install coutcouticket@coutcouticket
+   claude plugin list
+   ```
+
+   Attendu : `coutcouticket@coutcouticket` dans la liste.
+
+6. **Redémarrage.** Demande à l'utilisateur de quitter Claude Code, de **fermer le
+   terminal (ou VS Code) qui l'a lancé**, d'en ouvrir un nouveau et de relancer `claude` :
+   c'est ce qui charge le nouveau `PATH`, le serveur MCP et le plugin. Un simple
+   redémarrage de Claude Code dans le même terminal garde l'ancien `PATH`. Ensuite, vérifie :
+   - `coutcouticket --version` répond dans ton outil Bash, sans chemin complet ;
+   - les outils `mcp__coutcouticket__ticket_*` sont disponibles (sinon `/mcp`, puis
+     `coutcouticket daemon status`) ;
+   - le skill `coutcouticket:ticket` fait partie de tes skills.
+
+7. **Dans chaque projet**, à la racine du dépôt git :
+
+   ```bash
+   coutcouticket init
+   ```
+
+   Puis demande à l'utilisateur de redémarrer Claude Code dans ce projet : au démarrage,
+   le contexte de session commence par « [coutcouticket] Projet : … ». `init` est
+   détaillé plus bas (« Dans chaque projet »). Panneau web des tickets : `coutcouticket ui`.
+
+Mise à jour : relancer la commande de l'étape 2 (le démon est relancé sur la nouvelle
+version). Désinstallation : `coutcouticket daemon uninstall`,
+`claude mcp remove coutcouticket -s user`,
+`claude plugin uninstall coutcouticket@coutcouticket`, puis supprimer
+`%LOCALAPPDATA%\Programs\coutcouticket` et `%APPDATA%\coutcouticket`.
 
 ### Depuis les sources
 
@@ -104,7 +206,9 @@ session), dans Claude Code :
 ```
 
 Sans clone local, la marketplace s'ajoute depuis GitHub :
-`/plugin marketplace add ArthurCouturier/coutcouticket`.
+`/plugin marketplace add ArthurCouturier/coutcouticket`. Hors session (ou par Claude
+lui-même) : `claude plugin marketplace add ArthurCouturier/coutcouticket` puis
+`claude plugin install coutcouticket@coutcouticket` (portée utilisateur par défaut).
 
 Le subagent `coutcouticket:relecteur-cloture` relit un ticket avant sa clôture, en
 lecture seule et avec un contexte neuf : critères cochés réellement prouvés, doc et

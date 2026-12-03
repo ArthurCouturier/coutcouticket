@@ -4,7 +4,7 @@
 
 | Élément | Fichier | Rôle |
 |---|---|---|
-| CI | `.github/workflows/ci.yml` | matrice `macos-15` + `windows-latest` : `cargo clippy --all-targets --locked -- -D warnings` (tout avertissement fait échouer), `cargo build`, `cargo test --locked --no-fail-fast` ; puis `sh -n install.sh` (macOS) ou essai réel d'`install.ps1` (Windows) ; sur push `main` et PR |
+| CI | `.github/workflows/ci.yml` | matrice `macos-15` + `windows-latest` : `cargo clippy --all-targets --locked -- -D warnings` (tout avertissement fait échouer), `cargo build`, `cargo test --locked --no-fail-fast` ; puis `sh -n install.sh` (macOS) ou, sous Windows, essai réel d'`install.ps1` (PowerShell 5.1) puis de la procédure « installation par Claude Code » du README depuis Git Bash ; sur push `main` et PR |
 | Release | `.github/workflows/release.yml` | sur tag `v*` : tests, build, archives, GitHub Release ; lancement manuel = essai sans publication |
 | Installation macOS | `install.sh` (racine) | télécharge, vérifie, installe, relance le démon |
 | Installation Windows | `install.ps1` (racine) | idem sous Windows (PowerShell 5.1 et 7) |
@@ -98,6 +98,33 @@ fermerait le terminal) ; commandes natives via `Invoke-Native` (sous 5.1 avec
 `ErrorActionPreference=Stop`, une sortie sur stderr devient une erreur terminale). La CI
 Windows l'exécute sous PowerShell 5.1 sur une archive locale : installation, mise à jour
 démon en marche, `daemon status`, `daemon uninstall`.
+
+## Installation sous Windows par Claude Code
+
+Section « Windows : installation par Claude Code » du README : procédure que l'instance
+Claude Code de l'utilisateur déroule seule (binaire, démon, MCP, plugin, redémarrage,
+`init`). Elle tient compte de l'environnement de Claude Code sous Windows :
+
+- L'outil Bash est Git Bash (sans Git for Windows, Claude Code n'a que l'outil PowerShell) :
+  l'étape 1 le vérifie (`uname -s` = `MINGW64_NT-…`), et donne `CLAUDE_CODE_GIT_BASH_PATH`
+  (`env` de `~/.claude/settings.json`) si git est présent mais Git Bash non trouvé.
+- `install.ps1` est lancé depuis Git Bash par `powershell -NoProfile -Command "irm … | iex"`.
+- Le `PATH` utilisateur écrit par `install.ps1` (registre) n'est vu ni par la session
+  Claude Code en cours ni par le terminal qui l'a lancée : jusqu'au redémarrage, le binaire
+  est appelé par son chemin par défaut, `~/AppData/Local/Programs/coutcouticket/coutcouticket.exe`.
+  Le redémarrage doit se faire depuis un **nouveau** terminal.
+- Chaque appel de l'outil Bash est un nouveau shell : pas de variable entre deux commandes.
+- Le plugin s'installe par la CLI (`claude plugin marketplace add ArthurCouturier/coutcouticket`,
+  `claude plugin install coutcouticket@coutcouticket`, portée utilisateur par défaut) :
+  Claude ne peut pas taper les commandes `/plugin`.
+- Une permission refusée (mode auto : téléchargement exécuté, tâche planifiée, config de
+  Claude Code) n'est pas contournée : la commande est donnée à l'utilisateur, qui la lance
+  avec le préfixe `!`.
+
+La CI Windows rejoue les étapes 2 et 3 telles qu'écrites (Git Bash, `powershell -Command`,
+chemin par défaut, `daemon install`/`status`/`uninstall`) sur l'archive locale, en lisant
+`install.ps1` du commit (`Get-Content -Raw … | iex`) au lieu de `irm`. Piège : modifier
+ces commandes dans le README sans modifier l'étape de CI correspondante (et inversement).
 
 ## Mise à jour manuelle
 

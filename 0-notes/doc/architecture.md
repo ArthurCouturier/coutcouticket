@@ -312,6 +312,13 @@ convention de dossier, sans déclaration dans le manifeste :
 - Lecture seule : `disallowedTools: Write, Edit, NotebookEdit`, et le prompt limite Bash
   aux commandes de lecture. Un échec git doit apparaître dans la section « Git » du
   verdict, qui passe alors à `À CORRIGER`.
+- Hook SessionStart : commande en syntaxe sh (`command -v coutcouticket … && … || true`),
+  silencieuse si le binaire est absent du PATH. Claude Code l'exécute avec `sh -c` (macOS,
+  Linux) ou Git Bash (Windows) ; sans Git Bash, il passerait par PowerShell et la commande
+  échouerait, mais Git for Windows est un prérequis de coutcouticket (décision D1 du
+  ticket 0027). Test `hook_de_session_du_plugin` : la commande lue dans `hooks.json`,
+  exécutée par `sh` ou par le `bash.exe` de Git for Windows (trouvé via `git --exec-path`,
+  jamais le `bash` de WSL).
 - Vérifier la structure : `claude plugin validate --strict plugin` (couvre aussi les
   agents). Un agent de plugin ne peut pas déclarer `hooks`, `mcpServers` ni
   `permissionMode`.
@@ -324,7 +331,7 @@ convention de dossier, sans déclaration dans le manifeste :
   un avec ticket invalide) : tri, filtres, avertissements, rendu texte et Markdown déterministe.
 - `tests/e2e.rs` : binaire réel dans un dépôt git temporaire, avec
   `COUTCOUTICKET_HOME` isolé. Couvre le workflow et les hooks, les trailers des commits de notes et `files`,
-  les dépendances (CLI),
+  les dépendances (CLI), le hook SessionStart du plugin (`hook_de_session_du_plugin`, toutes plateformes),
   la vue `overview` sur trois projets enregistrés dont un supprimé (texte, JSON, filtres,
   `tickets_overview` en stdio), le MCP stdio, et le démon HTTP (authentification, Origin,
   watcher sous lecture continue, `tickets_overview` sans `project`, `OVERVIEW.md` suivant

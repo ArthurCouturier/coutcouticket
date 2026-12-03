@@ -69,3 +69,19 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           & $cct daemon uninstall
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Procédure « installation par Claude Code » du README (Windows, Git Bash)
+        if: runner.os == 'Windows'
+        # Mêmes commandes que le README, lancées comme le ferait l'outil Bash de Claude Code :
+        # PowerShell appelé depuis Git Bash, puis binaire appelé par son chemin par défaut,
+        # le PATH de la session n'étant pas rechargé. Archive locale de l'étape précédente.
+        shell: bash
+        run: |
+          set -eu
+          export COUTCOUTICKET_BASE_URL="file:///$(cygpath -m "$PWD/dist")"
+          export COUTCOUTICKET_VERSION=0.0.0
+          powershell -NoProfile -Command "Get-Content -Raw install.ps1 | iex"
+          cct=~/AppData/Local/Programs/coutcouticket/coutcouticket.exe
+          "$cct" --version
+          "$cct" daemon install
+          "$cct" daemon status
+          "$cct" daemon uninstall
